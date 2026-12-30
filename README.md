@@ -4,16 +4,31 @@
 
 An offline bilingual manuscript editor for English and Simplified Chinese. Edit either pane, translate changed sentences locally, review grammar suggestions, and export to DOCX or PDF.
 
-**[下载 Windows / macOS 版本](https://github.com/2020140949-eng/Parallel-Manuscript/releases/latest)** · [下载离线模型](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf)
+**[下载 Windows / macOS 版本](https://github.com/2020140949-eng/Parallel-Manuscript/releases/latest)**
 
 ![双语示例编辑界面](docs/editor.png)
 
 ## 开始使用
 
-1. 从上面的发布页下载对应平台的 ZIP 并完整解压。Windows 选择 x64 版，Mac 版包含 Apple 芯片和 Intel 运行库。
-2. 如需自动翻译和语法校改，下载约 2.5 GB 的 `Qwen3-4B-Instruct-2507-Q4_K_M.gguf`，将它放到解压后的 `engine` 文件夹中，保留原文件名。
-3. Windows 打开 `启动译稿.exe`，Mac 打开 `启动译稿.command` 并保留终端窗口。左下角显示“本地就绪”后即可翻译。建议使用 Edge 或 Chrome。程序未经代码签名或 Apple 公证，系统可能提示确认来源。Mac 版尚未实机验证。
-4. 打开稿件后，点击空白栏中的“补齐中文”或“补齐英文”进行首次翻译。已有译文时，直接修改任意一栏即可。
+1. 在发布页下载 **Parallel-Windows-x64.zip** 或 **Parallel-macOS.zip**，完整解压。Mac 版包含 Apple 芯片和 Intel 运行库。
+2. Windows 双击 **启动译稿.exe**，Mac 双击 **启动译稿.command** 并保留终端窗口。建议使用 Edge 或 Chrome。
+3. 首次启动自动下载约 **2.5 GB** 的 Qwen3 本地模型，校验通过后自动打开编辑器。请保持联网并预留至少 3 GB 磁盘空间。左下角显示“本地就绪”后即可翻译。以后可离线使用。
+4. 导入单语稿件，点击空白栏中的“补齐中文”或“补齐英文”。已有译文时，直接修改任意一栏即可。
+
+Download and extract the ZIP for your platform. Open the Windows EXE or the macOS command file. On first launch, the app automatically downloads and verifies the local model (~2.5 GB). No account, API key or manual setup is required. Later launches work offline.
+
+### 下载与缓存
+
+启动器从 Hugging Face 或 ModelScope 下载模型，连接失败时自动尝试备用源。首次下载后校验 SHA-256，通过后才加载。下载请求不包含稿件。模型只需下载一次，同一系统用户升级程序后可复用缓存。
+
+| 系统 | 默认模型缓存位置 | 暂停下载 |
+| --- | --- | --- |
+| Windows | `%LOCALAPPDATA%\ParallelManuscript\Models` | 点击“暂停并手动编辑” |
+| macOS | `~/Library/Application Support/ParallelManuscript/Models` | 在终端按 Control + C |
+
+中断后重新运行启动器即可续传。已有旧版模型时，可保留在本次启动的 `engine` 目录中。若网络长期受限，也可以在其他设备上[下载同一模型](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf)，保留文件名放进 `engine` 文件夹。
+
+程序未经代码签名或 Apple 公证，系统可能提示确认来源。macOS 已检查脚本语法与模拟下载流程，尚未实机验证。
 
 **只想手动编辑？** 解压后直接用浏览器打开 `Parallel.html` 即可。无需模型。下载仓库源码也可这样使用，保留旁边的 `engine/pdf.js` 以导入 PDF。
 
@@ -45,6 +60,6 @@ An offline bilingual manuscript editor for English and Simplified Chinese. Edit 
 
 ## 第三方组件
 
-[llama.cpp](https://github.com/ggml-org/llama.cpp) · [Qwen3 4B Instruct 2507 GGUF](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF) · PDF.js · JSZip · diff-match-patch · Lucide。第三方许可文本见 [engine/licenses](engine/licenses)。模型权重单独下载。
+[llama.cpp](https://github.com/ggml-org/llama.cpp) · [Qwen3 4B Instruct 2507 GGUF](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF) · PDF.js · JSZip · diff-match-patch · Lucide。第三方许可文本见 [engine/licenses](engine/licenses)。模型权重由启动器首次运行时下载。
 
 模型文件 SHA-256 为 `3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597`。
