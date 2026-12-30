@@ -2,7 +2,13 @@
 set -eu
 cd "$(dirname "$0")"
 root=$PWD
-if [[ "$(uname -m)" == arm64 ]]; then arch=mac-arm64; else arch=mac-x64; fi
+if [[ "$(uname -m)" == arm64 ]]; then
+ arch=mac-arm64
+ threads=()
+else
+ arch=mac-x64
+ threads=(-t 2 -tb 4)
+fi
 dir="$root/engine/$arch"
 bin="$dir/llama-server"
 weights="Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
@@ -96,19 +102,32 @@ fi
 key="$(/usr/bin/uuidgen | tr -d '-')$(/usr/bin/uuidgen | tr -d '-')"
 if [[ ! -f "$model" || ! -f "$bin" ]]; then echo '缺少本地模型或运行库，请完整解压软件包。'; exit 1; fi
 chmod u+x "$bin"
+if /usr/sbin/lsof -nP -iTCP:18647 -sTCP:LISTEN >/dev/null 2>&1; then
+ echo '本地模型端口正在使用，请退出原有译稿后重试。'
+ exit 1
+fi
 echo '译稿正在加载本地模型。编辑期间请保留此窗口，退出时按 Control + C。'
 cd "$dir"
-"$bin" -m "$model" -a parallel-local --host 127.0.0.1 --port 18647 --api-key "$key" -c 8192 -np 1 -b 512 -ub 128 --no-webui --no-warmup --log-disable &
+"$bin" -m "$model" -a parallel-local --host 127.0.0.1 --port 18647 --api-key "$key" -c 4096 -np 1 ${threads[@]+"${threads[@]}"} -b 256 -ub 128 --path "$root/engine/fast-local" --no-warmup --log-disable &
 pid=$!
-trap 'kill "$pid" 2>/dev/null || true' EXIT
+session="$root/local-session.js"
+cleanup() {
+ kill "$pid" 2>/dev/null || true
+ if [[ -f "$session" ]] && grep -qF "$key" "$session"; then
+  rm -f "$session"
+ fi
+}
+trap cleanup EXIT
 trap 'exit 0' INT TERM HUP
 sleep 0.2
 if ! kill -0 "$pid" 2>/dev/null; then echo '本地模型未能启动，请关闭已有模型窗口，或检查系统与运行库兼容性。'; exit 1; fi
+tmp=$(/usr/bin/mktemp "$root/.session-XXXXXX")
+printf 'window.parallelLocalSession="%s";\n' "$key" > "$tmp"
+/bin/mv -f "$tmp" "$session"
 url=$(/usr/bin/osascript -l JavaScript -e 'function run(argv) {return "file://" + argv[0].split("/").map(encodeURIComponent).join("/");}' "$root/Parallel.html")
 if [[ -d "/Applications/Google Chrome.app" ]]; then
- /usr/bin/open -a "Google Chrome" "$url#$key"
+ /usr/bin/open -a "Google Chrome" "$url"
 else
- /usr/bin/open "$url#$key"
+ /usr/bin/open "$url"
 fi
 wait "$pid"
-

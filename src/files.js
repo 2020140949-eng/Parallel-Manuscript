@@ -137,6 +137,7 @@ function localDB(){return new Promise((ok,bad)=>{
 })}
 function readDB(k){return new Promise((ok,bad)=>{let r=db.transaction('files').objectStore('files').get(k);r.onsuccess=()=>ok(r.result);r.onerror=bad})}
 function saveSoon(){
+ if(speedTest)return;
  dirty=true;stamp++;if($('saved').textContent!=='保存中…')$('saved').textContent='保存中…';clearTimeout(cache);cache=setTimeout(flush,380)
 }
 function flush(){
@@ -190,18 +191,6 @@ $('export').onclick=()=>{
  for(let id of ['outLang','format','keep'])$(id).onchange=update;update()
 };
 $('settings').onclick=()=>{
- modal('同步与术语','<label>停笔后开始处理<select id="delay"><option value="200">快速 · 0.2 秒</option><option value="750">0.75 秒</option><option value="900">0.9 秒</option><option value="1500">1.5 秒</option><option value="3000">3 秒</option><option value="5000">5 秒</option></select></label><label><input type="checkbox" id="autoProof">自动同步后检查改动句语法，采用前预览</label><p>中英术语表</p><textarea id="terms" rows="6" maxlength="3400" placeholder="每行一组，例如&#10;hinge state = 铰链态&#10;band gap = 带隙">'+esc(prefs.terms)+'</textarea><p class="note">浅绿底标出对应位置，虚线表示生成中。等待时间不包含模型生成时间。数字和引文有变化时，译文将先交给你确认。</p>',[['使用说明',()=>$('help').click()],['保存设置',()=>{prefs.autoProof=$('autoProof').checked;prefs.delay=+$('delay').value;prefs.terms=$('terms').value;setPrefs()},'primary']]);$('delay').value=prefs.delay;$('autoProof').checked=!!prefs.autoProof
+ modal('同步与术语','<label>停笔后开始处理<select id="delay"><option value="120">快速 · 0.12 秒</option><option value="200">0.2 秒</option><option value="750">0.75 秒</option><option value="900">0.9 秒</option><option value="1500">1.5 秒</option><option value="3000">3 秒</option><option value="5000">5 秒</option></select></label><label><input type="checkbox" id="fastSync">使用轻量模型快速同步</label><label><input type="checkbox" id="autoProof">自动同步后检查改动句语法，采用前预览</label><p>中英术语表</p><textarea id="terms" rows="6" maxlength="3400" placeholder="每行一组，例如&#10;hinge state = 铰链态&#10;band gap = 带隙">'+esc(prefs.terms)+'</textarea><p class="note">普通改句优先使用轻量翻译。命中术语表、含公式或引文时使用大模型。手动同步本段也可用大模型重译。数字和引文有变化时，译文将先交给你确认。</p>',[['使用说明',()=>$('help').click()],['保存设置',()=>{prefs.fastSync=$('fastSync').checked;warmFast();prefs.autoProof=$('autoProof').checked;prefs.delay=+$('delay').value;prefs.terms=$('terms').value;setPrefs()},'primary']]);$('delay').value=prefs.delay;$('fastSync').checked=prefs.fastSync!==false;$('autoProof').checked=!!prefs.autoProof
 };
 $('help').onclick=()=>modal('译稿 Parallel · 使用说明','<p><b>工具</b>　点击稿名旁的箭头新建或保存项目，点右上角的“…”手动同步、调整行距或设置术语。选中文字后点 T 设置格式。</p><p><b>双向编辑</b>　左右都可输入。默认识别改动的句子，带下划线的实时译文通过检查后才会保存，自动同步关闭时可用 Ctrl / ⌘ + Enter。导入单语稿后点“补齐中文”或“补齐英文”。</p><p><b>行号与定位</b>　两栏分别按实际换行计数，点击行号可定位。Ctrl / ⌘ + G 跳行，Ctrl / ⌘ + F 查找。中间的链条控制联动滚动。</p><p><b>校改与核对</b>　同步后自动检查改动句的语法。点击底栏或语法校改预览建议，并自行决定是否应用。橙点是待同步，红点表示需核对或重试。选中该段后点击底栏操作。</p><p><b>保存</b>　Ctrl / ⌘ + S 保存 .parallel 项目，包含原 Word 和双语修改。自动保存只保留最近稿件，迁移或换设备请保存项目。</p><p class="note">可编辑 DOCX 正文与文字型 PDF。扫描件需先 OCR。复杂公式、对象和表格请在 Word 中复核。编辑区行号可能因字体、缩放与 Word 不同。</p>',[['打开双语示例',()=>replaceWith(sample)],['知道了',null,'primary']]);
-async function init(){
- try{db=await localDB()}catch{}
- let last=db?await readDB('current'):null;
- if(last?.state){
-  docKey=savedKey=last.key;let bytes=await readDB('source');picked=last.picked;lang=last.lang;
-  loadDocument(last.state,bytes?(last.state.pdf?await readPDF(bytes):await docxData(bytes)):null,bytes,'',true)
- }else{
-  try{loadDocument(...await sample())}catch{loadDocument({title:'未命名稿件',side:'en',rows:[makeRow('en','')]})}
- }
- setPrefs();checkModel(true)
-}
-init().catch(e=>{loadDocument({title:'未命名稿件',side:'en',rows:[makeRow('en','')]});error(e)});

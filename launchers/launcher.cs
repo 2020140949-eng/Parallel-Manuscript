@@ -23,7 +23,7 @@ class ParallelEditor {
  }
  static bool Serve(bool cpu){
   if(!File.Exists(model)||!File.Exists(binary))return false;
-  string args="-m \""+model+"\" -a parallel-local --host 127.0.0.1 --port 18647 --api-key "+key+" -c 8192 -np 1 -t 8 -b 512 -ub 128 -cram 128 --no-webui --log-disable "+(cpu?"--device none -ngl 0":"-ngl 99 -sm none");
+  string args="-m \""+model+"\" -a parallel-local --host 127.0.0.1 --port 18647 --api-key "+key+" -c 8192 -np 1 -t 8 -b 512 -ub 128 -cram 128 --path \""+Path.Combine(engine,"fast-local")+"\" --no-warmup --log-disable "+(cpu?"--device none -ngl 0":"-ngl 99 -sm none");
   ProcessStartInfo info=new ProcessStartInfo(binary,args);
   info.UseShellExecute=false;info.CreateNoWindow=true;info.WindowStyle=ProcessWindowStyle.Hidden;info.WorkingDirectory=Path.GetDirectoryName(binary);
   engineProcess=Process.Start(info);return !engineProcess.WaitForExit(45);

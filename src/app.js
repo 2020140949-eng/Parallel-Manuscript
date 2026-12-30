@@ -7,7 +7,7 @@ function hydrate(base=document){base.querySelectorAll('i[i]').forEach(i=>i.inner
 hydrate();
 let state={rows:[],title:'未命名稿件',side:'en'},source=null,original=null,db=null,docKey=uid(),savedKey='',cache=0,stamp=0,dirty=false;
 let picked=0,lang='en',prefs={lines:true,link:true,auto:true,autoProof:true,zoom:100,terms:'',delay:200,loose:false},undoStack=[],redoStack=[],lastInput='',lastTime=0,composing=false,updateFrame=0;
-try{Object.assign(prefs,JSON.parse(localStorage.getItem('parallel-settings')||'{}'))}catch{}
+if(!speedTest)try{Object.assign(prefs,JSON.parse(localStorage.getItem('parallel-settings')||'{}'))}catch{}
 if(!prefs.uiVersion){if(prefs.delay===1500)prefs.delay=750;prefs.uiVersion=2}
 if((prefs.uiVersion||0)<3){if(prefs.delay===750)prefs.delay=200;prefs.uiVersion=3}
 let toastTimer;
@@ -302,7 +302,7 @@ $('remove').onclick=()=>{
  modal('删除第 '+(picked+1)+' 段？','同时删除本段英文和中文，之后可以撤销。',[['取消'],['删除',()=>{before();cancelJob(q);state.rows.splice(picked,1);draw();saveSoon()},'danger']])
 };
 function setPrefs(){
- try{localStorage.setItem('parallel-settings',JSON.stringify(prefs))}catch{}
+ if(!speedTest)try{localStorage.setItem('parallel-settings',JSON.stringify(prefs))}catch{}
  for(let k of ['lines','link','auto','loose']){$(k).classList.toggle('on',prefs[k]);$(k).setAttribute('aria-pressed',prefs[k])}
  document.documentElement.style.setProperty('--lead',prefs.loose?'2.6em':'2.13em');document.body.classList.toggle('hideNumbers',!prefs.lines);document.documentElement.style.setProperty('--zoom',prefs.zoom/100);$('scale').textContent=prefs.zoom+'%';layout()
 }

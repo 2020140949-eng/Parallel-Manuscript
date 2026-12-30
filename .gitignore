@@ -12,3 +12,5 @@ engine/windows/
 engine/mac-*/
 *.exe
 sample.js
+engine/fast-local/
+local-session.js

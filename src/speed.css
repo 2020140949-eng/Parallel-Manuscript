@@ -1,0 +1,4 @@
+#modal { width: min(92vw, 650px); max-height: 90vh; overflow: auto; }
+#mc { font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+#mc p { margin: 8px 0 !important; }
+#mc b { margin-left: 12px; }

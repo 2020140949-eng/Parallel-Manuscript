@@ -71,7 +71,7 @@
 </main>
 <footer>
  <button id="engine"><span class="dot"></span><span id="engineText">正在连接</span></button>
- <button id="status"></button><div class="grow"></div>
+ <span id="syncTime" style="white-space:nowrap;font-variant-numeric:tabular-nums;color:#176b56"></span><button id="status"></button><div class="grow"></div>
  <button id="loc" title="跳至指定行"></button><span class="sep"></span>
  <button id="minus" title="缩小"><i i="minus"></i></button><button id="scale" title="恢复默认缩放">100%</button><button id="plus" title="放大"><i i="plus"></i></button>
 
@@ -81,6 +81,8 @@
 <div id="print"></div>
 <script>/*VENDORS*/</script>
 
+<script src="./local-session.js"></script>
+<script src="./quick.js"></script>
 <script>/*APP*/</script>
 </body>
 </html>

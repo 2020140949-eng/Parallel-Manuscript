@@ -1,0 +1,9 @@
+译稿 · 本机快速翻译组件
+Mozilla Bergamot Translator / Firefox Translations models en→zh-Hans 2.2 and zh-Hans→en 2.1.
+Licensed under MPL 2.0 https://www.mozilla.org/MPL/2.0/
+Runtime and model sources
+https://github.com/mozilla/translations
+https://github.com/mozilla-firefox/firefox/tree/main/toolkit/components/translations/bergamot-translator
+https://github.com/mozilla-firefox/firefox/tree/main/services/settings/dumps/main
+https://github.com/mozilla/translations/issues/1434
+See src/assets.json for exact upstream URLs and SHA-256 hashes.
