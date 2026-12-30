@@ -1,0 +1,14 @@
+*.docx
+*.doc
+*.pdf
+*.parallel
+*.gguf
+*.zip
+*.log
+*.env
+.DS_Store
+__pycache__/
+engine/windows/
+engine/mac-*/
+*.exe
+sample.js

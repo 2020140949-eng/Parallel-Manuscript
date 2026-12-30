@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>译稿 · Parallel</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" fill="none"><rect x="0" y="0" width="36" height="36" rx="10" fill="#106454"/><path d="M8 10Q14 8 17 12V28Q13 24 8 25Z" fill="#ffffff"/><path d="M28 10Q22 8 19 12V28Q23 24 28 25Z" fill="#a6e1c8"/><path d="M11 14L14 15M11 18L14 19M22 15L25 14M22 19L25 18" stroke="#106454" stroke-width="1.5" stroke-linecap="round"/></svg>译稿</div>
+ <button id="name" title="重命名稿件"><strong id="title">译稿</strong></button>
+ <button id="menuButton" title="文件" aria-label="文件" aria-expanded="false"><i i="chevron-down"></i></button>
+ <button id="saved" class="hint" title="自动保存于本机 · 点击另存双语项目"><i i="check-check"></i> 已保存</button>
+ <span class="sep"></span>
+ <button id="undo" title="撤销  Ctrl / ⌘ Z"><i i="undo-2"></i></button>
+ <button id="redo" title="重做  Ctrl / ⌘ Shift Z"><i i="redo-2"></i></button>
+ <button id="formatButton" aria-label="文字与段落格式" title="文字与段落格式" aria-expanded="false"><i i="type"></i><i i="chevron-down"></i></button>
+ <button id="find" title="查找或跳转行号  Ctrl / ⌘ F"><i i="search"></i></button>
+ <div class="grow"></div>
+ <button id="auto" title="编辑后自动更新另一栏">自动同步<span class="switch"></span></button>
+ <span class="sep"></span>
+ <button id="proof" title="检查本段语法并预览修订"><i i="spell-check"></i><span>校改</span></button>
+ <button id="open" title="打开 Word、PDF 或双语项目"><i i="folder-open"></i><span>打开</span></button>
+ <button id="export" class="primary" title="导出 Word 或 PDF">导出<i i="download"></i></button>
+ <button id="more" aria-label="更多操作" title="手动同步、行号与设置" aria-expanded="false"><i i="ellipsis"></i></button>
+ <input type="file" id="file" accept=".docx,.pdf,.parallel,.txt" hidden>
+</header>
+<div class="floating" id="fileMenu" hidden>
+ <button id="create"><i i="file-plus"></i>新建稿件</button>
+ <button id="store" title="保存可继续编辑的双语项目"><i i="save"></i>保存项目<kbd>⌘ / Ctrl S</kbd></button>
+ <button id="originalPdf" hidden><i i="file-text"></i>查看原 PDF</button>
+</div>
+<div class="floating" id="moreMenu" hidden>
+ <button id="translate"><i i="languages"></i>同步本段<kbd>⌘ / Ctrl ↵</kbd></button>
+ <button id="lines"><i i="list-ordered"></i>显示行号<i class="mark" i="check"></i></button>
+ <button id="loose"><i i="text-align-justify"></i>宽松行距<i class="mark" i="check"></i></button>
+ <hr>
+ <button id="settings"><i i="settings-2"></i>同步与术语</button>
+ <button id="help"><i i="circle-question-mark"></i>使用说明</button>
+</div>
+<nav id="tools" class="floating" hidden>
+ <select id="style" title="段落样式"><option value="p">正文</option><option value="h">标题</option><option value="cap">图注</option></select>
+ <span class="sep"></span>
+ <button data-cmd="bold" title="加粗"><i i="bold"></i></button>
+ <button data-cmd="italic" title="斜体"><i i="italic"></i></button>
+ <button data-cmd="underline" title="下划线"><i i="underline"></i></button>
+ <button data-cmd="superscript" title="上标"><i i="superscript"></i></button>
+ <button data-cmd="subscript" title="下标"><i i="subscript"></i></button>
+ <button data-cmd="foreColor" title="标为红色 / 恢复黑色"><i i="baseline" class="red"></i></button>
+ <span class="sep"></span>
+ <button id="add" title="插入段落"><i i="pilcrow"></i><span>插入段落</span></button>
+ <button id="remove" title="删除当前段落及其译文"><i i="trash-2"></i></button>
+</nav>
+<section id="searchbar" hidden>
+ <i i="search"></i><input type="search" id="query" placeholder="查找两栏文字" autocomplete="off"><button id="next">下一处</button>
+ <span class="sep"></span><select id="jumpLang"><option value="en">英文</option><option value="zh">中文</option></select>
+ <input id="jumpTo" type="number" min="1" placeholder="行号"><button id="jump">跳转</button><button id="closeSearch"><i i="x"></i></button>
+</section>
+<main>
+ <section id="pane-en" class="pane">
+  <div class="bar"><b>英文稿</b><span class="metrics" id="count-en"></span><div class="grow"></div><button class="fill" data-side="en" title="用中文稿补齐英文空段"><i i="arrow-left"></i>补齐英文</button></div>
+  <div class="viewport" id="view-en"><article id="en" lang="en"></article></div>
+ </section>
+ <button id="link" title="联动滚动"><i i="link-2"></i></button>
+ <section id="pane-zh" class="pane">
+  <div class="bar"><b>中文稿</b><span class="metrics" id="count-zh"></span><div class="grow"></div><button class="fill" data-side="zh" title="用英文稿补齐中文空段">补齐中文<i i="arrow-right"></i></button></div>
+  <div class="viewport" id="view-zh"><article id="zh" lang="zh-CN"></article></div>
+ </section>
+</main>
+<footer>
+ <button id="engine"><span class="dot"></span><span id="engineText">正在连接</span></button>
+ <button id="status"></button><div class="grow"></div>
+ <button id="loc" title="跳至指定行"></button><span class="sep"></span>
+ <button id="minus" title="缩小"><i i="minus"></i></button><button id="scale" title="恢复默认缩放">100%</button><button id="plus" title="放大"><i i="plus"></i></button>
+
+</footer>
+<div id="toast" hidden role="status"></div>
+<dialog id="modal"><form method="dialog"><div class="modal-title"><h2 id="mt"></h2><div class="grow"></div><button id="dismiss" title="关闭"><i i="x"></i></button></div><div id="mc"></div><div id="ma"></div></form></dialog>
+<div id="print"></div>
+<script>/*VENDORS*/</script>
+
+<script>/*APP*/</script>
+</body>
+</html>
